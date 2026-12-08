@@ -1,7 +1,7 @@
 extends "res://addons/gd-plug/plug.gd"
 
 
-func _plugging():
+func _plugging() -> void:
 	plug("MikeSchulze/gdUnit4", {"commit": "8226bc34faaa9fde7829b065fa51b63a8fe140c4"})
 	plug("MakovWait/godot-use-context")
 	
