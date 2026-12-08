@@ -13,6 +13,7 @@ signal tag_clicked(tag: String)
 
 @onready var _path_label: Label = %PathLabel
 @onready var _title_label: Label = %TitleLabel
+@onready var _icon: TextureRect = $Icon
 @onready var _explore_button: Button = %ExploreButton
 @onready var _favorite_button: TextureButton = %FavoriteButton
 @onready var _tag_container: ItemTagContainer = %TagContainer
@@ -28,6 +29,7 @@ static var settings := EditorItemActions.Settings.new(
 
 var _actions: Action.List
 var _tags := []
+var _default_icon: Texture2D
 var _sort_data := {
 	'ref': self
 }
@@ -35,6 +37,7 @@ var _sort_data := {
 
 func _ready() -> void:
 	super._ready()
+	_default_icon = _icon.texture
 	_tag_container.tag_clicked.connect(func(tag: String) -> void: tag_clicked.emit(tag))
 	
 	_editor_features.add_theme_font_override("font", get_theme_font("title", "EditorFonts"))
@@ -58,6 +61,7 @@ func init(item: LocalEditors.Item) -> void:
 	
 	_title_label.text = item.name
 	_path_label.text = item.path
+	_icon.texture = item.get_icon_texture(_default_icon)
 	_favorite_button.button_pressed = item.favorite
 	_tag_container.set_tags(item.tags)
 	_tags = item.tags
@@ -156,6 +160,20 @@ func _fill_actions(item: LocalEditors.Item) -> void:
 		"label": tr("Rename"),
 	})
 
+	var edit_icon := Action.from_dict({
+		"key": "edit-icon",
+		"icon": Action.IconTheme.new(self, "TextureRect", "EditorIcons"),
+		"act": _on_edit_icon.bind(item),
+		"label": tr("Edit Icon"),
+	})
+
+	var reset_icon := Action.from_dict({
+		"key": "reset-icon",
+		"icon": Action.IconTheme.new(self, "Reload", "EditorIcons"),
+		"act": _on_reset_icon.bind(item),
+		"label": tr("Reset Icon"),
+	})
+
 	var manage_tags := Action.from_dict({
 		"key": "manage-tags",
 		"icon": Action.IconTheme.new(self, "Script", "EditorIcons"),
@@ -201,6 +219,8 @@ func _fill_actions(item: LocalEditors.Item) -> void:
 	_actions = Action.List.new([
 		run,
 		rename,
+		edit_icon,
+		reset_icon,
 		manage_tags,
 		add_extra_arguments,
 		view_command,
@@ -273,6 +293,33 @@ func _on_rename(item: LocalEditors.Item) -> void:
 		_title_label.text = item.name
 		edited.emit()
 	)
+
+
+func _on_edit_icon(item: LocalEditors.Item) -> void:
+	var dialog := FileDialog.new()
+	dialog.title = tr("Select Editor Icon")
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog.filters = PackedStringArray([
+		"*.png, *.jpg, *.jpeg, *.webp, *.bmp, *.tga, *.svg ; %s" % tr("Images"),
+	])
+	if not item.icon_path.is_empty():
+		dialog.current_dir = item.icon_path.get_base_dir()
+	dialog.file_selected.connect(func(path: String) -> void:
+		dialog.queue_free()
+		item.icon_path = path
+		_icon.texture = item.get_icon_texture(_default_icon)
+		edited.emit()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered_ratio(0.5)
+
+
+func _on_reset_icon(item: LocalEditors.Item) -> void:
+	item.icon_path = ""
+	_icon.texture = _default_icon
+	edited.emit()
 
 
 func _on_add_extra_arguments(item: LocalEditors.Item) -> void:

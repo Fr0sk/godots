@@ -128,6 +128,12 @@ class Item extends Object:
 		get: return _section.get_value("favorite", false)
 		set(value): _section.set_value("favorite", value)
 	
+	var icon_path: String:
+		get: return _section.get_value("icon_path", "")
+		set(value):
+			_section.set_value("icon_path", value)
+			_icon_cache = null
+	
 	# TODO type
 	var tags: Array:
 		get: return Set.of(_section.get_value("tags", []) as Array).values()
@@ -152,6 +158,7 @@ class Item extends Object:
 		set(value): _section.set_value("custom_commands-v2", value)
 
 	var _section: ConfigFileSection
+	var _icon_cache: Texture2D
 	
 	func _init(section: ConfigFileSection) -> void:
 		self._section = section
@@ -189,6 +196,16 @@ class Item extends Object:
 	
 	func emit_tags_edited() -> void:
 		tags_edited.emit()
+	
+	func get_icon_texture(default_icon: Texture2D) -> Texture2D:
+		if icon_path.is_empty():
+			return default_icon
+		if _icon_cache == null:
+			if FileAccess.file_exists(icon_path):
+				var image := Image.new()
+				if image.load(icon_path) == OK:
+					_icon_cache = ImageTexture.create_from_image(image)
+		return _icon_cache if _icon_cache != null else default_icon
 	
 	func is_self_contained() -> bool:
 		if not is_valid:
