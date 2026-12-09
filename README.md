@@ -7,34 +7,30 @@ Everything you need is in one place — downloading editors, keeping multiple ve
 <img width="812" src="https://github.com/MakovWait/godots/assets/39778897/607ce24b-2c39-4ede-8810-f7c528a496d2">
 </p>
 
+## **Fork Changes**
+
+This is a fork of [MakovWait/godots](https://github.com/MakovWait/godots). It includes the following changes on top of upstream:
+
+- **Godot 4.7 support** — the project was migrated to Godot 4.7 and the compatibility errors introduced by the update were fixed.
+- **Custom engine icons** — every editor in the **Editors** tab can now use its own icon. Use **Edit Icon** to choose an image and **Reset Icon** to restore the default Godot logo.
+- **Full-speed downloads when unfocused** — downloads are no longer throttled when the app loses focus; low processor mode stays disabled while a download is active.
+- **Godot 4.7 color theme** — the theme now uses the same colors as the Godot 4.7 editor, including its neutral dark surfaces, blue accent, and updated text, warning, button, tab, and selection colors. The previous palette is still available as the **Godot 3** preset.
+- **`--force-gui` command-line option** — forces the GUI to launch even when other command-line options would normally start CLI mode. This makes it possible to run Godots through Steam (for example, as a launch option of the default Godot Engine) while still opening the GUI, so Steam keeps tracking time spent in Godot. `-fg` is available as a short alias.
+
+## **AI Usage Disclaimer**
+
+The fork-specific changes described above were developed with the assistance of AI tools. AI can make mistakes, so these changes are provided as-is without any warranty — review the relevant code and test it against your own workflow before relying on it. The original upstream Godots project is the work of its own authors and is not affiliated with this fork.
+
 ## **Installation**
 
+Windows and Linux builds are available on the **[Releases page](https://github.com/Fr0sk/godots/releases)**.
+
 ### **Windows**
-- Download the ZIP, extract it, and run the executable.
-- No additional setup required.
+- Download the ZIP from the Releases page, extract it, and run the executable.
 
 ### **Linux**
-- Unzip and launch the binary directly.
+- Download the build from the Releases page, unzip it, and launch the binary directly.
 
-Alternatively:
-- Install from Flathub (**community maintained**):
-<div align="start">
-<a href='https://flathub.org/apps/details/io.github.MakovWait.Godots'><img width="250" alt='Download on Flathub' src='https://raw.githubusercontent.com/flxzt/rnote/main/misc/assets/flathub-badge.svg'/></a>
-</div>
-
-- Arch Linux users can install via AUR (**community maintained**):  
-  - [`godots-bin`](https://aur.archlinux.org/packages/godots-bin)  
-  - [`godots-git`](https://aur.archlinux.org/packages/godots-git)
-
-### **macOS**
-- Unzip and run **Godots.app**.
-- macOS may require removing the quarantine flag:
-  ```sh
-  sudo xattr -r -d com.apple.quarantine /Applications/Godots.app
-  ```
-
-Download any build directly from:  
-👉 **[Latest Releases](https://github.com/MakovWait/godots/releases)**
 
 ---
 
