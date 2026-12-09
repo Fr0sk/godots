@@ -24,13 +24,23 @@ The fork-specific changes described above were developed with the assistance of 
 
 ## **Installation**
 
-Windows and Linux builds are available on the **[Releases page](https://github.com/Fr0sk/godots/releases)**.
+Windows, Linux, and macOS builds are available on the **[Releases page](https://github.com/Fr0sk/godots/releases)**.
 
 ### **Windows**
 - Download the ZIP from the Releases page, extract it, and run the executable.
 
 ### **Linux**
 - Download the build from the Releases page, unzip it, and launch the binary directly.
+
+### **macOS**
+- Download `Godots-<version>-macos-universal.zip` from the Releases page.
+- Unzip and run **Godots.app**.
+- macOS may require removing the quarantine flag:
+  ```sh
+  sudo xattr -r -d com.apple.quarantine /Applications/Godots.app
+  ```
+
+> **Note:** The macOS build is not tested by the maintainer. It is provided as-is; use it at your own risk.
 
 
 ---
