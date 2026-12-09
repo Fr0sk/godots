@@ -44,7 +44,7 @@ func _ready() -> void:
 	)
 	
 	_download.request_completed.connect(func(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
-		_requesting = false
+		_stop_downloading()
 #		https://github.com/godotengine/godot/blob/a7583881af5477cd73110cc859fecf7ceaf39bd7/editor/plugins/asset_library_editor_plugin.cpp#L316
 		var host := _host
 		var response := HttpClient.Response.new([
@@ -73,6 +73,7 @@ func start(url: String, target_abs_dir: String, file_name: String, title_name:St
 	assert(target_abs_dir.ends_with("/"))
 	
 	_requesting = true
+	AppThrottle.set_downloading(true)
 	url = url.strip_edges()
 	_host = url
 	_retry_callback = func() -> void: start(url, target_abs_dir, file_name, title_name)
@@ -89,6 +90,7 @@ func start(url: String, target_abs_dir: String, file_name: String, title_name:St
 	var request_err := _download.request(url, [Config.AGENT_HEADER], HTTPClient.METHOD_GET)
 	
 	if request_err:
+		_stop_downloading()
 		_progress_bar.modulate = Color(0, 0, 0, 0)
 		if request_err == 31:
 			_status.text = tr("Invalid URL scheme.")
@@ -141,7 +143,15 @@ func popup_error_dialog(text: String) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_EXIT_TREE:
+		_stop_downloading()
 		_remove_downloaded_file()
+
+
+func _stop_downloading() -> void:
+	if not _requesting:
+		return
+	_requesting = false
+	AppThrottle.set_downloading(false)
 
 
 func _remove_downloaded_file() -> void:

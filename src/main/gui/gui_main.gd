@@ -141,11 +141,9 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if NOTIFICATION_APPLICATION_FOCUS_OUT == what:
-		OS.low_processor_usage_mode_sleep_usec = 100000
+		AppThrottle.on_focus_changed(false)
 	elif NOTIFICATION_APPLICATION_FOCUS_IN == what:
-		OS.low_processor_usage_mode_sleep_usec = ProjectSettings.get(
-			"application/run/low_processor_mode_sleep_usec"
-		)
+		AppThrottle.on_focus_changed(true)
 
 
 func _enter_tree() -> void:
