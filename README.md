@@ -4,7 +4,7 @@
 Everything you need is in one place — downloading editors, keeping multiple versions, and organizing your projects — all in an interface that looks and feels just like the built-in Godot Project Manager.
 
 <p align="center">
-<img width="812" src="https://github.com/MakovWait/godots/assets/39778897/607ce24b-2c39-4ede-8810-f7c528a496d2">
+<img width="1324" height="816" alt="mockup" src="https://github.com/user-attachments/assets/b8843c52-529f-46ed-a2f9-f2bcc9eb3863" />
 </p>
 
 ## **Fork Changes**
@@ -53,7 +53,6 @@ Windows and Linux builds are available on the **[Releases page](https://github.c
 ### **Theming**
 - Supports custom themes compatible with Godot’s own theming system.
 - Guide: 👉 **[Theming Documentation](.github/assets/THEMING.md)**
-![image](https://github.com/MakovWait/godots/blob/main/.github/assets/screenshot3.png)
 
 ### **CLI interface**
 - Manage projects and versions through the command line.  
