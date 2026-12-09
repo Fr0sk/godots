@@ -77,7 +77,7 @@ func _prepare_settings() -> Array:
 				IConfigFileLike.of_config(Config._cfg), 
 				"theme",
 				"interface/theme/base_color"
-			).bake_default(Color(0.21, 0.24, 0.29)),
+			).bake_default(Color(0.161, 0.161, 0.161)),
 			SettingColorPicker,
 			tr("Base color for the theme. Affects the background and primary UI elements.")
 		)))),
@@ -88,7 +88,7 @@ func _prepare_settings() -> Array:
 				IConfigFileLike.of_config(Config._cfg), 
 				"theme",
 				"interface/theme/accent_color"
-			).bake_default(Color(0.44, 0.73, 0.98)),
+			).bake_default(Color(0.337, 0.62, 1.0)),
 			SettingColorPicker,
 			tr("Accent color for the theme. Used for highlights and interactive elements.")
 		)))),
@@ -765,6 +765,7 @@ func SettingThemePreset(a1: String, a2: String, a3: String, a4: Variant) -> Them
 		"Default",
 		"Breeze Dark",
 		"Godot 2",
+		"Godot 3",
 		"Godot Dash",
 		"Gray",
 		"Light",

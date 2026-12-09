@@ -8,7 +8,7 @@ static var EDSCALE := 1.
 static func is_dark_theme() -> bool:
 	var auto_color := 0
 	var light_color := 2
-	var base_color := EDITOR_GET("interface/theme/base_color", Color(0.212, 0.239, 0.29)) as Color
+	var base_color := EDITOR_GET("interface/theme/base_color", Color(0.161, 0.161, 0.161)) as Color
 	var icon_font_color_settings := EDITOR_GET("interface/theme/icon_and_font_color", 0) as int
 	return (icon_font_color_settings == auto_color and base_color.get_luminance() < 0.5) or icon_font_color_settings == light_color
 
@@ -199,6 +199,15 @@ static func make_flat_stylebox(p_color: Color, p_margin_left := -1, p_margin_top
 	return style
 
 
+## Ported from Godot 4.7's `ThemeModern::_get_base_color`.
+static func _get_base_color(base: Color, contrast: float, dimness_ofs := 0.0, saturation_mult := 1.0) -> Color:
+	var color := base
+	var final_contrast := clampf(contrast, -0.1, 0.5) if dimness_ofs < 0 else contrast
+	color.v = clampf(lerpf(color.v, 0, final_contrast * dimness_ofs), 0, 1)
+	color.s = color.s * saturation_mult
+	return color
+
+
 static func make_empty_stylebox(p_margin_left := -1, p_margin_top := -1, p_margin_right := -1, p_margin_bottom := -1) -> StyleBoxEmpty:
 	var style := StyleBoxEmpty.new()
 	set_content_margin_individual(style, p_margin_left * EDSCALE, p_margin_top * EDSCALE, p_margin_right * EDSCALE, p_margin_bottom * EDSCALE)
@@ -237,16 +246,20 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	# (after "Custom")
 
 	if preset == "Custom":
-		accent_color = EDITOR_GET("interface/theme/accent_color", Color(0.439, 0.729, 0.98))
-		base_color = EDITOR_GET("interface/theme/base_color", Color(0.212, 0.239, 0.29))
+		accent_color = EDITOR_GET("interface/theme/accent_color", Color(0.337, 0.62, 1.0))
+		base_color = EDITOR_GET("interface/theme/base_color", Color(0.161, 0.161, 0.161))
 		contrast = EDITOR_GET("interface/theme/contrast", 0.3)
 	elif preset == "Breeze Dark":
-		preset_accent_color = Color(0.26, 0.76, 1.00)
-		preset_base_color = Color(0.24, 0.26, 0.28)
+		preset_accent_color = Color(0.239, 0.682, 0.914)
+		preset_base_color = Color(0.1255, 0.1373, 0.149)
 		preset_contrast = default_contrast
 	elif preset == "Godot 2":
 		preset_accent_color = Color(0.53, 0.67, 0.89)
 		preset_base_color = Color(0.24, 0.23, 0.27)
+		preset_contrast = default_contrast
+	elif preset == "Godot 3":
+		preset_accent_color = Color(0.44, 0.73, 0.98)
+		preset_base_color = Color(0.21, 0.24, 0.29)
 		preset_contrast = default_contrast
 	elif preset == "Godot Dash":
 		preset_accent_color = Color(0.388235, 0.478431, 0.996078, 1)
@@ -260,16 +273,16 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 		preset_accent_color = Color(0.18, 0.50, 1.00)
 		preset_base_color = Color(0.9, 0.9, 0.9)
 		# A negative contrast rate looks better for light themes, since it better follows the natural order of UI "elevation".
-		preset_contrast = -0.08
+		preset_contrast = -0.06
 	elif preset == "Solarized (Dark)":
 		preset_accent_color = Color(0.15, 0.55, 0.82)
-		preset_base_color = Color(0.04, 0.23, 0.27)
-		preset_contrast = default_contrast
+		preset_base_color = Color(0.03, 0.21, 0.26)
+		preset_contrast = 0.23
 	elif preset == "Solarized (Light)":
 		preset_accent_color = Color(0.15, 0.55, 0.82)
 		preset_base_color = Color(0.89, 0.86, 0.79)
 		# A negative contrast rate looks better for light themes, since it better follows the natural order of UI "elevation".
-		preset_contrast = -0.08
+		preset_contrast = -0.06
 	elif preset == "Black (OLED)":
 		preset_accent_color = Color(0.45, 0.75, 1.0)
 		preset_base_color = Color(0, 0, 0)
@@ -277,8 +290,8 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 		preset_contrast = 0.0
 		preset_draw_extra_borders = true
 	else: # Default
-		preset_accent_color = Color(0.44, 0.73, 0.98)
-		preset_base_color = Color(0.21, 0.24, 0.29)
+		preset_accent_color = Color(0.337, 0.62, 1.0)
+		preset_base_color = Color(0.161, 0.161, 0.161)
 		preset_contrast = default_contrast
 
 	if preset != "Custom":
@@ -313,50 +326,56 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 
 	# Ensure base colors are in the 0..1 luminance range to avoid 8-bit integer overflow or text rendering issues.
 	# Some places in the editor use 8-bit integer colors.
-	var dark_color_1 := base_color.lerp(Color(0, 0, 0, 1), contrast).clamp()
-	var dark_color_2 := base_color.lerp(Color(0, 0, 0, 1), contrast * 1.5).clamp()
-	var dark_color_3 := base_color.lerp(Color(0, 0, 0, 1), contrast * 2).clamp()
+	var dark_color_1 := base_color.lerp(Color(0, 0, 0, 1), contrast * 1.15).clamp()
+	# The main window background, matching the modern editor's lowest surface.
+	var background_color := _get_base_color(base_color, contrast, 1.7, 0.9)
+	var dark_color_2 := background_color
+	var dark_color_3 := _get_base_color(base_color, contrast, 0.8, 0.9)
 
 	# Only used when the Draw Extra Borders editor setting is enabled.
-	var extra_border_color_1 := Color(0.5, 0.5, 0.5)
-#	var extra_border_color_2 = dark_theme ? Color(0.3, 0.3, 0.3) : Color(0.7, 0.7, 0.7)
-	var extra_border_color_2 := Color(0.3, 0.3, 0.3) if dark_theme else Color(0.7, 0.7, 0.7)
-
-	var background_color := dark_color_2
+	var extra_border_color_1 := Color(1, 1, 1, 0.4) if dark_theme else Color(0, 0, 0, 0.4)
+	var extra_border_color_2 := Color(1, 1, 1, 0.2) if dark_theme else Color(0, 0, 0, 0.2)
 
 	# White (dark theme) or black (light theme), will be used to generate the rest of the colors
-#	var mono_color = dark_theme ? Color(1, 1, 1) : Color(0, 0, 0)
 	var mono_color := Color(1, 1, 1) if dark_theme else Color(0, 0, 0)
 
-	var contrast_color_1: Color = base_color.lerp(mono_color, max(contrast, default_contrast) as float)
-	var contrast_color_2: Color = base_color.lerp(mono_color, max(contrast * 1.5, default_contrast * 1.5) as float)
+	var contrast_color_1: Color = base_color.lerp(mono_color, maxf(contrast * 1.15, default_contrast * 1.15))
+	var contrast_color_2: Color = base_color.lerp(mono_color, maxf(contrast * 1.725, default_contrast * 1.725))
 
-	var font_color := mono_color.lerp(base_color, 0.25)
-	var font_hover_color := mono_color.lerp(base_color, 0.125)
-	var font_focus_color := mono_color.lerp(base_color, 0.125)
-	var font_hover_pressed_color := font_hover_color.lerp(accent_color, 0.74)
-	var font_disabled_color := Color(mono_color.r, mono_color.g, mono_color.b, 0.35)
+	var font_color := mono_color * Color(1, 1, 1, 0.75)
+	var font_hover_color := mono_color * Color(1, 1, 1, 0.85)
+	var font_focus_color := mono_color
+	var font_hover_pressed_color := mono_color
+	var font_disabled_color := Color(mono_color.r, mono_color.g, mono_color.b, 0.35 if dark_theme else 0.5)
 	var font_readonly_color := Color(mono_color.r, mono_color.g, mono_color.b, 0.65)
-	var font_placeholder_color := Color(mono_color.r, mono_color.g, mono_color.b, 0.6)
+	var font_placeholder_color := font_disabled_color
 	var font_outline_color := Color(0, 0, 0, 0)
 	var selection_color := accent_color * Color(1, 1, 1, 0.4)
 	var disabled_color := mono_color.inverted().lerp(base_color, 0.7)
 	var disabled_bg_color := mono_color.inverted().lerp(base_color, 0.9)
 
-	var icon_normal_color := Color(1, 1, 1)
-#	var icon_hover_color = icon_normal_color * (dark_theme ? 1.15 : 1.45)
-	var icon_hover_color := icon_normal_color * (1.15 if dark_theme else 1.45)
-	icon_hover_color.a = 1.0
-	var icon_focus_color := icon_hover_color
-	var icon_disabled_color := Color(icon_normal_color, 0.4)
+	# Surface and button colors, matching Godot 4.7's modern editor theme.
+	var button_normal_color := _get_base_color(base_color, contrast, -2.0, 0.85)
+	var button_hover_color := _get_base_color(base_color, contrast, -2.9, 0.75)
+	var button_pressed_color := _get_base_color(base_color, contrast, -3.2, 0.75)
+	var button_disabled_color := _get_base_color(base_color, contrast, -1.4, 0.75)
+	var button_border_normal_color := _get_base_color(base_color, contrast, -2.5, 0.75)
+	var button_border_hover_color := _get_base_color(base_color, contrast, -3.4, 0.75)
+	var button_border_pressed_color := _get_base_color(base_color, contrast, -3.7, 0.75)
+	var flat_button_hover_color := _get_base_color(base_color, contrast, -1.2, 0.75)
+	var flat_button_pressed_color := _get_base_color(base_color, contrast, -2.0, 0.75)
+
+	var icon_normal_color := Color(1, 1, 1, 0.85 if dark_theme else 0.95)
+	var icon_hover_color := Color(1, 1, 1)
+	var icon_focus_color := Color(1, 1, 1)
+	var icon_disabled_color := Color(1, 1, 1, 0.35 if dark_theme else 0.5)
 	# Make the pressed icon color overbright because icons are not completely white on a dark theme.
 	# On a light theme, icons are dark, so we need to modulate them with an even brighter color.
 	var icon_pressed_color := accent_color * (1.15 if dark_theme else 3.5)
 	icon_pressed_color.a = 1.0
 
-	var separator_color := Color(mono_color.r, mono_color.g, mono_color.b, 0.1)
+	var separator_color := Color(0, 0, 0, 0.4) if dark_theme else Color(0, 0, 0, 0.2)
 	var highlight_color := Color(accent_color.r, accent_color.g, accent_color.b, 0.275)
-#	var disabled_highlight_color = highlight_color.lerp(dark_theme ? Color(0, 0, 0) : Color(1, 1, 1), 0.5)
 	var disabled_highlight_color := highlight_color.lerp(Color(0,0,0) if dark_theme else Color(1, 1, 1), 0.5)
 
 	# Can't save single float in theme, so using Color.
@@ -370,21 +389,18 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	theme.set_color("dark_color_3", "Editor", dark_color_3)
 	theme.set_color("contrast_color_1", "Editor", contrast_color_1)
 	theme.set_color("contrast_color_2", "Editor", contrast_color_2)
-	theme.set_color("box_selection_fill_color", "Editor", accent_color * Color(1, 1, 1, 0.3))
-	theme.set_color("box_selection_stroke_color", "Editor", accent_color * Color(1, 1, 1, 0.8))
+	theme.set_color("box_selection_fill_color", "Editor", Color(0.65, 0.65, 0.65, 0.15))
+	theme.set_color("box_selection_stroke_color", "Editor", Color(0.55, 0.55, 0.55, 0.55))
 
 	theme.set_color("axis_x_color", "Editor", Color(0.96, 0.20, 0.32))
 	theme.set_color("axis_y_color", "Editor", Color(0.53, 0.84, 0.01))
 	theme.set_color("axis_z_color", "Editor", Color(0.16, 0.55, 0.96))
 	theme.set_color("axis_w_color", "Editor", Color(0.55, 0.55, 0.55))
 
-	var prop_color_saturation := accent_color.s * 0.75
-	var prop_color_value := accent_color.v
-
-	theme.set_color("property_color_x", "Editor", Color.from_hsv(0.0 / 3.0 + 0.05, prop_color_saturation, prop_color_value))
-	theme.set_color("property_color_y", "Editor", Color.from_hsv(1.0 / 3.0 + 0.05, prop_color_saturation, prop_color_value))
-	theme.set_color("property_color_z", "Editor", Color.from_hsv(2.0 / 3.0 + 0.05, prop_color_saturation, prop_color_value))
-	theme.set_color("property_color_w", "Editor", Color.from_hsv(1.5 / 3.0 + 0.05, prop_color_saturation, prop_color_value))
+	theme.set_color("property_color_x", "Editor", Color(0.88, 0.38, 0.47) if dark_theme else Color(0.40, 0.04, 0.09))
+	theme.set_color("property_color_y", "Editor", Color(0.76, 0.93, 0.40) if dark_theme else Color(0.27, 0.37, 0.06))
+	theme.set_color("property_color_z", "Editor", Color(0.42, 0.67, 0.96) if dark_theme else Color(0.08, 0.22, 0.38))
+	theme.set_color("property_color_w", "Editor", font_color)
 
 	theme.set_color("font_color", "Editor", font_color)
 	theme.set_color("highlighted_font_color", "Editor", font_hover_color)
@@ -394,7 +410,7 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	theme.set_color("mono_color", "Editor", mono_color)
 
 	var success_color := Color(0.45, 0.95, 0.5)
-	var warning_color := Color(1, 0.87, 0.4)
+	var warning_color := Color(0.83, 0.78, 0.62)
 	var error_color := Color(1, 0.47, 0.42)
 	var property_color := font_color.lerp(Color(0.5, 0.5, 0.5), 0.5)
 #	var readonly_color = property_color.lerp(dark_theme ? Color(0, 0, 0) : Color(1, 1, 1), 0.25)
@@ -405,8 +421,8 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	if !dark_theme:
 		# Darken some colors to be readable on a light background.
 		success_color = success_color.lerp(mono_color, 0.35)
-		warning_color = warning_color.lerp(mono_color, 0.35)
-		error_color = error_color.lerp(mono_color, 0.25)
+		warning_color = Color(0.83, 0.49, 0.01)
+		error_color = Color(0.8, 0.22, 0.22)
 
 	theme.set_color("success_color", "Editor", success_color)
 	theme.set_color("warning_color", "Editor", warning_color)
@@ -492,19 +508,19 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 
 	var style_widget: StyleBoxFlat = style_default.duplicate()
 	set_content_margin_individual(style_widget, widget_default_margin.x, widget_default_margin.y, widget_default_margin.x, widget_default_margin.y)
-	style_widget.set_bg_color(dark_color_1)
+	style_widget.set_bg_color(button_normal_color)
 	if draw_extra_borders:
 		style_widget.set_border_width_all(round(EDSCALE) as int)
 		style_widget.set_border_color(extra_border_color_1)
 	else:
-		style_widget.set_border_color(dark_color_2)
+		style_widget.set_border_color(button_border_normal_color)
 
 	var style_widget_disabled: StyleBoxFlat = style_widget.duplicate()
 	if draw_extra_borders:
 		style_widget_disabled.set_border_color(extra_border_color_2)
 	else:
-		style_widget_disabled.set_border_color(disabled_color)
-	style_widget_disabled.set_bg_color(disabled_bg_color)
+		style_widget_disabled.set_border_color(button_border_normal_color)
+	style_widget_disabled.set_bg_color(button_disabled_color)
 
 	var style_widget_focus: StyleBoxFlat = style_widget.duplicate()
 	style_widget_focus.set_draw_center(false)
@@ -512,14 +528,16 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	style_widget_focus.set_border_color(accent_color)
 
 	var style_widget_pressed: StyleBoxFlat = style_widget.duplicate()
-	style_widget_pressed.set_bg_color(dark_color_1.darkened(0.125))
+	style_widget_pressed.set_bg_color(button_pressed_color)
+	if not draw_extra_borders:
+		style_widget_pressed.set_border_color(button_border_pressed_color)
 
 	var style_widget_hover: StyleBoxFlat = style_widget.duplicate()
-	style_widget_hover.set_bg_color(mono_color * Color(1, 1, 1, 0.11))
+	style_widget_hover.set_bg_color(button_hover_color)
 	if draw_extra_borders:
 		style_widget_hover.set_border_color(extra_border_color_1)
 	else:
-		style_widget_hover.set_border_color(mono_color * Color(1, 1, 1, 0.05))
+		style_widget_hover.set_border_color(button_border_hover_color)
 
 	# Style for windows, popups, etc..
 	var style_popup: StyleBoxFlat = style_default.duplicate()
@@ -583,13 +601,13 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 
 	var style_tab_hovered: StyleBoxFlat = style_tab_base.duplicate()
 
-	style_tab_hovered.set_bg_color(dark_color_1.lerp(base_color, 0.4))
+	style_tab_hovered.set_bg_color(base_color * Color(1, 1, 1, 0.6))
 	# Hovered tab has a subtle highlight between normal and selected states.
 	style_tab_hovered.set_corner_radius_all(0)
 
 	var style_tab_unselected: StyleBoxFlat = style_tab_base.duplicate()
 	style_tab_unselected.set_expand_margin(SIDE_BOTTOM, 0)
-	style_tab_unselected.set_bg_color(dark_color_1)
+	style_tab_unselected.set_bg_color(dark_color_2)
 	# Add some spacing between unselected tabs to make them easier to distinguish from each other
 	style_tab_unselected.set_border_color(Color(0, 0, 0, 0))
 
@@ -1104,21 +1122,24 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	theme.set_color("children_hl_line_color", "Tree", children_line_color)
 
 	var style_tree_btn: StyleBoxFlat = style_default.duplicate()
-	style_tree_btn.set_bg_color(highlight_color)
+	style_tree_btn.set_bg_color(flat_button_pressed_color)
 	style_tree_btn.set_border_width_all(0)
 	theme.set_stylebox("button_pressed", "Tree", style_tree_btn)
 
 	var style_tree_hover: StyleBoxFlat = style_default.duplicate()
-	style_tree_hover.set_bg_color(highlight_color * Color(1, 1, 1, 0.4))
+	style_tree_hover.set_bg_color(flat_button_hover_color)
 	style_tree_hover.set_border_width_all(0)
 	theme.set_stylebox("hover", "Tree", style_tree_hover)
 
 	var style_tree_focus: StyleBoxFlat = style_default.duplicate()
-	style_tree_focus.set_bg_color(highlight_color)
-	style_tree_focus.set_border_width_all(0)
+	style_tree_focus.set_draw_center(false)
+	style_tree_focus.set_border_width_all(roundi(2 * maxf(1, EDSCALE)))
+	style_tree_focus.set_border_color(accent_color)
 	theme.set_stylebox("selected_focus", "Tree", style_tree_focus)
 
-	var style_tree_selected: StyleBoxFlat = style_tree_focus.duplicate()
+	var style_tree_selected: StyleBoxFlat = style_default.duplicate()
+	style_tree_selected.set_bg_color(flat_button_pressed_color)
+	style_tree_selected.set_border_width_all(0)
 	theme.set_stylebox("selected", "Tree", style_tree_selected)
 
 	var style_tree_cursor: StyleBoxFlat = style_default.duplicate()
@@ -1166,7 +1187,7 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	style_itemlist_cursor.set_border_color(highlight_color)
 
 	var style_itemlist_hover: StyleBoxFlat = style_tree_selected.duplicate()
-	style_itemlist_hover.set_bg_color(highlight_color * Color(1, 1, 1, 0.3))
+	style_itemlist_hover.set_bg_color(flat_button_hover_color)
 	style_itemlist_hover.set_border_width_all(0)
 
 	theme.set_stylebox("panel", "ItemList", style_itemlist_bg)
@@ -1188,7 +1209,7 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	theme.set_constant("outline_size", "ItemList", 0)
 
 	# TabBar & TabContainer
-	var style_tabbar_background: StyleBoxFlat = make_flat_stylebox(dark_color_1, 0, 0, 0, 0, corner_radius * EDSCALE)
+	var style_tabbar_background: StyleBoxFlat = make_flat_stylebox(dark_color_2, 0, 0, 0, 0, corner_radius * EDSCALE)
 	style_tabbar_background.set_corner_radius(CORNER_BOTTOM_LEFT, 0)
 	style_tabbar_background.set_corner_radius(CORNER_BOTTOM_RIGHT, 0)
 	theme.set_stylebox("tabbar_background", "TabContainer", style_tabbar_background)
@@ -1291,6 +1312,7 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	# LineEdit
 
 	var style_line_edit: StyleBoxFlat = style_widget.duplicate()
+	style_line_edit.set_bg_color(dark_color_1)
 	# The original style_widget style has an extra 1 pixel offset that makes LineEdits not align with Buttons,
 	# so this compensates for that.
 	style_line_edit.set_content_margin(SIDE_TOP, style_line_edit.get_content_margin(SIDE_TOP) - 1 * EDSCALE)
