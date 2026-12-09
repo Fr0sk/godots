@@ -55,6 +55,7 @@ jobs:
 
           WIN_EXE="$(find "$BUILD_DIR" -type f -name 'Godots.exe' -print -quit)"
           LINUX_BIN="$(find "$BUILD_DIR" -type f -name 'Godots.x86_64' -print -quit)"
+          LINUX_ARM64_BIN="$(find "$BUILD_DIR" -type f -name 'Godots.arm64' -print -quit)"
           MAC_APP="$(find "$BUILD_DIR" -type f -name 'Godots.zip' -print -quit)"
 
           if [ -z "$WIN_EXE" ]; then
@@ -65,9 +66,14 @@ jobs:
             echo "Linux executable not found in $BUILD_DIR" >&2
             exit 1
           fi
+          if [ -z "$LINUX_ARM64_BIN" ]; then
+            echo "Linux ARM64 executable not found in $BUILD_DIR" >&2
+            exit 1
+          fi
 
           zip -j "release/Godots-${VERSION}-win-x86_64.zip" "$WIN_EXE"
           zip -j "release/Godots-${VERSION}-linux-x86_64.zip" "$LINUX_BIN"
+          zip -j "release/Godots-${VERSION}-linux-arm64.zip" "$LINUX_ARM64_BIN"
 
           if [ -n "$MAC_APP" ]; then
             cp "$MAC_APP" "release/Godots-${VERSION}-macos-universal.zip"
