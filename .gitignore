@@ -32,3 +32,6 @@ addons/.gdunit_update
 
 /override.cfg
 /reports/*
+
+# Builds
+export/*
