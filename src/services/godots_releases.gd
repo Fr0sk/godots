@@ -59,6 +59,8 @@ class Default extends I:
 			else:
 				var json: Variant = await _src.async_recent()
 				release = _to_release_or_null(json)
+			if release == null:
+				return false
 			return release.tag_name != Config.VERSION
 
 	func all() -> Array[Release]:
@@ -115,10 +117,9 @@ class SrcGithub extends Src:
 	
 	func async_all() -> Array:
 		var json: Variant = await _get_json(Config.RELEASES_API_ENDPOINT)
-		if json:
+		if json is Array:
 			return json
-		else:
-			return []
+		return []
 
 	func async_latest() -> Variant:
 		var json: Variant = await _get_json(Config.RELEASES_LATEST_API_ENDPOINT)
@@ -130,6 +131,8 @@ class SrcGithub extends Src:
 	
 	func async_recent() -> Variant:
 		var json: Variant = await _get_json(Config.RELEASES_API_ENDPOINT + "?per_page=1")
+		if not json is Array:
+			return null
 		for el: Variant in json:
 			return el
 		return null

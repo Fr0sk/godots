@@ -7,7 +7,7 @@ signal saved
 var AUTO_EDSCALE := 1.
 var EDSCALE := 1.
 var AGENT := ""
-const VERSION = "v1.4.2.stable"
+const VERSION = "v2.0.0"
 const APP_CONFIG_PATH = "user://godots.cfg"
 const EDITORS_CONFIG_PATH = "user://editors.cfg"
 const PROJECTS_CONFIG_PATH = "user://projects.cfg"
@@ -15,9 +15,9 @@ const DEFAULT_VERSIONS_PATH = "user://versions"
 const DEFAULT_DOWNLOADS_PATH = "user://downloads"
 const DEFAULT_UPDATES_PATH = "user://updates"
 const DEFAULT_CACHE_DIR_PATH = "user://cache"
-const RELEASES_URL = "https://github.com/MakovWait/godots/releases"
-const RELEASES_LATEST_API_ENDPOINT = "https://api.github.com/repos/MakovWait/godots/releases/latest"
-const RELEASES_API_ENDPOINT = "https://api.github.com/repos/MakovWait/godots/releases"
+const RELEASES_URL = "https://github.com/Fr0sk/godots/releases"
+const RELEASES_LATEST_API_ENDPOINT = "https://api.github.com/repos/Fr0sk/godots/releases/latest"
+const RELEASES_API_ENDPOINT = "https://api.github.com/repos/Fr0sk/godots/releases"
 
 const _EDITOR_PROXY_SECTION_NAME = "theme"
 

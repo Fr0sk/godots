@@ -16,6 +16,7 @@ This is a fork of [MakovWait/godots](https://github.com/MakovWait/godots). It in
 - **Full-speed downloads when unfocused** — downloads are no longer throttled when the app loses focus; low processor mode stays disabled while a download is active.
 - **Godot 4.7 color theme** — the theme now uses the same colors as the Godot 4.7 editor, including its neutral dark surfaces, blue accent, and updated text, warning, button, tab, and selection colors. The previous palette is still available as the **Godot 3** preset.
 - **`--force-gui` command-line option** — forces the GUI to launch even when other command-line options would normally start CLI mode. This makes it possible to run Godots through Steam (for example, as a launch option of the default Godot Engine) while still opening the GUI, so Steam keeps tracking time spent in Godot. `-fg` is available as a short alias.
+- **Own release channel** — update checks and the Updates tab now track [Fr0sk/godots releases](https://github.com/Fr0sk/godots/releases) instead of the upstream repository.
 
 ## **AI Usage Disclaimer**
 

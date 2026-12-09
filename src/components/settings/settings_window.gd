@@ -753,7 +753,7 @@ class ThemePresetOptionButton extends SettingOptionButton:
 			),
 			CompInit.PRESSED(func(_c: Control) -> void:
 				OS.shell_open(
-					"https://github.com/MakovWait/godots/blob/main/.github/assets/THEMING.md"
+					"https://github.com/Fr0sk/godots/blob/main/.github/assets/THEMING.md"
 				)\
 			)
 		]).add_to(target)

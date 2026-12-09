@@ -31,6 +31,9 @@ class Cached extends I:
 		return Cache.get_value("has_update", "value", false)
 	
 	func _actualize_cache() -> void:
+		if Cache.get_value("has_update", "releases_endpoint", "") != Config.RELEASES_API_ENDPOINT:
+			await _update_cache()
+			return
 		var last_checked_unix:int = Cache.get_value("has_update", "last_checked", 0)
 		if int(Time.get_unix_time_from_system()) - last_checked_unix > UPDATES_CACHE_LIFETIME_SEC:
 			await _update_cache()
@@ -41,6 +44,7 @@ class Cached extends I:
 		var has_updates := await _origin.async_has_updates()
 		Cache.set_value("has_update", "value", has_updates)
 		Cache.set_value("has_update", "current_version", Config.VERSION)
+		Cache.set_value("has_update", "releases_endpoint", Config.RELEASES_API_ENDPOINT)
 		Cache.set_value("has_update", "last_checked", int(Time.get_unix_time_from_system()))
 		Cache.save()
 		return has_updates
