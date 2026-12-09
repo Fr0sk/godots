@@ -101,6 +101,14 @@ To see all the available commands type
   godots --ghelp
 ```
 
+
+### Force GUI
+Launch the GUI even when other command line options would normally start CLI mode.
+```
+  godots --force-gui
+  godots --force-gui <any other arguments>
+```
+
 # Custom Command
 By default, there are two commands for project (Run, Edit) and one for editor (Run).
 

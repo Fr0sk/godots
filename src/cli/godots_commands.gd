@@ -7,6 +7,12 @@ static var commands: Array[CliCommand] = [
 		"Shows the global help menu.",
 		[
 			CliOption.new(
+				"force-gui",
+				"fg",
+				"Launch the GUI even when other arguments request CLI mode.",
+				"--force-gui or -fg"
+			),
+			CliOption.new(
 				"ghelp",
 				"gh",
 				"Displays global help information.",
