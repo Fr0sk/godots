@@ -5,7 +5,7 @@ on:
       - "v*"
 
 env:
-  GODOT_VERSION: 4.5
+  GODOT_VERSION: 4.7.2
   GODOT_RELEASE_TYPE: stable
 
 jobs:
@@ -25,11 +25,11 @@ jobs:
         with:
           submodules: "recursive"
 
-      - name: Install Wine
+      - name: Install build dependencies
         id: wine_install
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends wine64
+          sudo apt-get install -y --no-install-recommends wine64 zip
           echo "WINE_PATH=$(which wine64)" >> $GITHUB_OUTPUT
 
       - name: export game
@@ -41,15 +41,39 @@ jobs:
           godot_executable_download_url: https://github.com/godotengine/godot-builds/releases/download/${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE_TYPE }}/Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE_TYPE }}_linux.x86_64.zip
           godot_export_templates_download_url: https://github.com/godotengine/godot-builds/releases/download/${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE_TYPE }}/Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE_TYPE }}_export_templates.tpz
           relative_project_path: .
-          archive_output: true
           wine_path: ${{ steps.wine_install.outputs.WINE_PATH }}
  
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: generate SHA512-SUMS.txt
+      - name: Package release artifacts
         run: |
-          cd "${{ steps.export.outputs.archive_directory }}"
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME}"
+          BUILD_DIR="${{ steps.export.outputs.build_directory }}"
+          mkdir -p release
+
+          WIN_EXE="$(find "$BUILD_DIR" -type f -name 'Godots.exe' -print -quit)"
+          LINUX_BIN="$(find "$BUILD_DIR" -type f -name 'Godots.x86_64' -print -quit)"
+          MAC_APP="$(find "$BUILD_DIR" -type f -name 'Godots.zip' -print -quit)"
+
+          if [ -z "$WIN_EXE" ]; then
+            echo "Windows executable not found in $BUILD_DIR" >&2
+            exit 1
+          fi
+          if [ -z "$LINUX_BIN" ]; then
+            echo "Linux executable not found in $BUILD_DIR" >&2
+            exit 1
+          fi
+
+          zip -j "release/Godots-${VERSION}-win-x86_64.zip" "$WIN_EXE"
+          zip -j "release/Godots-${VERSION}-linux-x86_64.zip" "$LINUX_BIN"
+
+          if [ -n "$MAC_APP" ]; then
+            cp "$MAC_APP" "release/Godots-${VERSION}-macos-universal.zip"
+          fi
+
+          cd release
           sha512sum * > SHA512-SUMS.txt
           echo "Generated SHA512-SUMS.txt:"
           cat SHA512-SUMS.txt
@@ -62,5 +86,4 @@ jobs:
           draft: true
           tag: ${{ github.ref_name }}
           artifacts: |
-            ${{ steps.export.outputs.archive_directory }}/*
-            ${{ steps.export.outputs.archive_directory }}/SHA512-SUMS.txt
+            release/*
