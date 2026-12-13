@@ -220,11 +220,26 @@ class ReleaseAsset:
 		_json = json
 	
 	func is_godots_bin_for_current_platform() -> bool:
-		var zip_name: String
+		var suffixes: Array[String] = []
 		if OS.has_feature("windows"):
-			zip_name = "Windows.Desktop.zip"
+			# Godots-v<version>-win-x86_64.zip produced by this fork's release workflow
+			suffixes.append("win-x86_64.zip")
+			# Windows.Desktop.zip produced by upstream Godots releases
+			suffixes.append("Windows.Desktop.zip")
 		elif OS.has_feature("macos"):
-			zip_name = "macOS.zip"
+			# Godots-v<version>-macos-universal.zip produced by this fork's release workflow
+			suffixes.append("macos-universal.zip")
+			# macOS.zip produced by upstream Godots releases
+			suffixes.append("macOS.zip")
 		elif OS.has_feature("linux"):
-			zip_name = "LinuxX11.zip"
-		return name == zip_name
+			if Engine.get_architecture_name() == "arm64":
+				suffixes.append("linux-arm64.zip")
+				suffixes.append("LinuxArm64.zip")
+			else:
+				suffixes.append("linux-x86_64.zip")
+			# LinuxX11.zip produced by upstream Godots releases
+			suffixes.append("LinuxX11.zip")
+		for suffix: String in suffixes:
+			if name.ends_with(suffix):
+				return true
+		return false

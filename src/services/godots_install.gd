@@ -24,8 +24,11 @@ class Default extends I:
 		
 		zip.unzip(abs_zip_path, unzip_dir)
 		if OS.has_feature("macos"):
-			# weired stuff since macOs.zip is nested: macOs.zip -> Godots.zip -> Godots.app o:
-			zip.unzip(unzip_dir.path_join("Godots.zip"), unzip_dir)
+			# upstream macOS.zip is nested: macOS.zip -> Godots.zip -> Godots.app,
+			# this fork's macos-universal.zip already contains Godots.app directly.
+			var nested_zip := unzip_dir.path_join("Godots.zip")
+			if FileAccess.file_exists(nested_zip):
+				zip.unzip(nested_zip, unzip_dir)
 		
 		if OS.has_feature("windows"):
 			var downloaded_exe_path := ProjectSettings.globalize_path(
@@ -36,8 +39,11 @@ class Default extends I:
 			_tree.quit()
 			OS.create_process(_current_exe_path, [])
 		elif OS.has_feature("linux"):
+			var exe_name := "Godots.x86_64"
+			if Engine.get_architecture_name() == "arm64":
+				exe_name = "Godots.arm64"
 			var downloaded_exe_path := ProjectSettings.globalize_path(
-				unzip_dir.path_join("Godots.x86_64")
+				unzip_dir.path_join(exe_name)
 			)
 			DirAccess.rename_absolute(_current_exe_path, _current_exe_path + ".old")
 			DirAccess.copy_absolute(downloaded_exe_path, _current_exe_path)

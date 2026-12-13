@@ -33,7 +33,8 @@ func init(item: GodotsReleases.Release) -> void:
 							asset.browser_download_url
 						)
 						return
-				pass\
+				# No binary for this platform in the release: let the user pick one.
+				OS.shell_open(item.html_url)
 		)
 		return [install_btn]
 

@@ -19,7 +19,9 @@ class Default extends I:
 
 class Cached extends I:
 	const HOUR = 60 * 60
-	const UPDATES_CACHE_LIFETIME_SEC = 8 * HOUR
+	# Short enough that a new release shows up in the notification bell without
+	# waiting most of a day, long enough to stay well under GitHub's rate limit.
+	const UPDATES_CACHE_LIFETIME_SEC = HOUR / 2
 
 	var _origin: I
 	
