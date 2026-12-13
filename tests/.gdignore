@@ -1,0 +1,4 @@
+# Tests require the gdUnit4 addon, which is installed separately with gd-plug.
+# Install it with:
+#   godot --headless --script res://plug.gd install
+# Then remove this file so the editor can scan the tests again.
