@@ -37,6 +37,14 @@ func _ready() -> void:
 		_update_ok_button_available()
 		_sort_options()
 	)
+	_browse_project_path_dialog.dir_selected.connect(func(dir: String) -> void:
+		var project_file := dir.path_join("project.godot")
+		if not FileAccess.file_exists(project_file):
+			return
+		_project_path_edit.text = project_file
+		_update_ok_button_available()
+		_sort_options()
+	)
 	_editors_option_button.item_selected.connect(func(_arg: int) -> void: 
 		_update_ok_button_available()
 	)

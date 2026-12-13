@@ -69,7 +69,7 @@ text = "version hint:"
 title = "Open a File"
 size = Vector2i(312, 157)
 ok_button_text = "Open"
-file_mode = 0
+file_mode = 3
 access = 2
 filters = PackedStringArray("project.godot")
 
