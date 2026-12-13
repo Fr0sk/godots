@@ -1813,6 +1813,22 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	theme.set_stylebox("search_panel", "ProjectManager", style_tree_bg)
 	theme.set_constant("sidebar_button_icon_separation", "ProjectManager", int(6 * EDSCALE))
 
+	var style_project_list_hover: StyleBoxFlat = style_default.duplicate()
+	style_project_list_hover.set_bg_color(_get_base_color(base_color, contrast, -0.2, 0.75))
+	style_project_list_hover.set_border_width_all(0)
+	style_project_list_hover.set_content_margin_all(0)
+
+	var style_project_list_selected: StyleBoxFlat = style_project_list_hover.duplicate()
+	style_project_list_selected.set_bg_color(_get_base_color(base_color, contrast, -1.0, 0.75))
+
+	var style_project_list_hover_pressed: StyleBoxFlat = style_project_list_selected.duplicate()
+	style_project_list_hover_pressed.set_bg_color(_get_base_color(base_color, contrast, -1.2, 0.75))
+
+	theme.set_stylebox("hovered", "ProjectList", style_project_list_hover)
+	theme.set_stylebox("selected", "ProjectList", style_project_list_selected)
+	theme.set_stylebox("hover_pressed", "ProjectList", style_project_list_hover_pressed)
+	theme.set_stylebox("focus", "ProjectList", style_widget_focus)
+
 	# adaptive script theme constants
 	# for comments and elements with lower relevance
 	var dim_color := Color(font_color.r, font_color.g, font_color.b, 0.5)

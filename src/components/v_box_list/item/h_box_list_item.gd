@@ -47,15 +47,14 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	if _is_hovering:
-		draw_style_box(
-			get_theme_stylebox("hover", "Tree"),
-			Rect2(Vector2.ZERO, size)
-		)
-	
 	if _is_selected:
 		draw_style_box(
-			get_theme_stylebox("selected", "Tree"),
+			get_theme_stylebox("hover_pressed" if _is_hovering else "selected", "ProjectList"),
+			Rect2(Vector2.ZERO, size)
+		)
+	elif _is_hovering:
+		draw_style_box(
+			get_theme_stylebox("hovered", "ProjectList"),
 			Rect2(Vector2.ZERO, size)
 		)
 	
