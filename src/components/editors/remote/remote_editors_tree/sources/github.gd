@@ -202,8 +202,14 @@ class GithubVersionItem extends GithubItemBase:
 	func async_expand(tree: RemoteEditorsTreeDataSource.RemoteTree) -> void:
 		_item.set_meta("loaded", true)
 		
-		var releases: Array[GodotRelease] = []
 		var flavor := _version.get_flavor_release()
+		
+		if flavor.is_stable():
+			var assets := await flavor.async_load_assets()
+			for asset in assets:
+				_asset_to_item(asset, tree)
+		
+		var releases: Array[GodotRelease] = []
 		if not flavor.is_stable():
 			releases.append(flavor)
 		releases.append_array(_version.get_recent_releases())
@@ -218,11 +224,6 @@ class GithubVersionItem extends GithubItemBase:
 				GithubReleaseItem.new(tree_item, _assets, release)
 			)
 			tree_item.collapsed = true
-		
-		if flavor.is_stable():
-			var assets := await flavor.async_load_assets()
-			for asset in assets:
-				_asset_to_item(asset, tree)
 
 		tree.free_loading_placeholder(_item)
 
