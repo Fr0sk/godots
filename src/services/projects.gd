@@ -437,6 +437,9 @@ class ExternalProjectInfo extends RefCounted:
 
 		icon_path = icon_path.replace("res://", project_path)
 		
+		if icon_path.begins_with("uid://"):
+			return result
+		
 		if FileAccess.file_exists(icon_path):
 			var icon_image := Image.new()
 			var err := icon_image.load(icon_path)
